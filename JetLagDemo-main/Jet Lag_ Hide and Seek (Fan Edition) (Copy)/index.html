@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jet Lag: Hide and Seek (Fan Edition) (Copy)</title>
+<meta name="claude:search" content="A fan-made companion app for playing Hide and Seek. Players join a lobby with a 6-digit code, pick teams and time the hider on a leaderboard. Navy screens with red, orange and yellow stripes.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#283444;--red:#e5363b;--orange:#f07741;--yellow:#f8b752;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);background:var(--navy)}
+*{box-sizing:inherit;margin:0;font-family:Montserrat,system-ui,sans-serif}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{display:flex;flex-direction:column;max-width:430px;margin:auto;background:#fff;color:#000}
+header{background:var(--navy);color:#fff;text-align:center;font-size:1.4rem;min-height:56px;padding:14px}
+.stripes{height:54px;flex:none;background:linear-gradient(var(--red) 33%,var(--orange) 33% 66%,var(--yellow) 66%)}
+.stripes.b{height:48px;transform:scaleY(-1)}
+main{flex:1;overflow-y:auto;padding:16px 22px}
+h1,h2,.c{text-align:center}
+h1{margin-top:6vh}h2{font-weight:500;text-decoration:underline;text-align:left;margin-bottom:8px}
+input,button{font-size:1rem;border-radius:10px;padding:11px;border:2px solid #000;background:#fff;color:#000}
+button{cursor:pointer}button:disabled{opacity:.5}
+.field{border:0;background:#e6e6e6;width:100%;max-width:290px;text-align:center}
+#code{letter-spacing:.6em;font-size:1.6rem;font-weight:700}
+.stack{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:20px}
+.navbtn{background:var(--navy);color:#fff;border-color:var(--orange)}
+.btn{width:190px}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.box{border:2px solid #000;border-radius:12px;padding:10px;min-height:130px;overflow-wrap:anywhere}
+ol{list-style:none;padding:0}
+li{display:flex;background:var(--navy);color:#fff;margin-top:10px}
+li b{background:#ccc;color:#000;width:36px;padding:8px;font-weight:500}
+li:first-child b{background:var(--yellow)}li:nth-child(3) b{background:var(--orange)}
+li span{flex:1;padding:8px;overflow-wrap:anywhere}
+.board{margin-top:20px}
+.link{border:0;text-decoration:underline;font-size:.85rem}
+.qa{background:var(--navy);color:#fff;border-radius:22px;padding:14px}
+textarea{width:100%;height:200px;margin-top:14px;border-radius:20px;border:0;padding:16px;background:#fff;color:#000;caret-color:#000}
+.sq{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.sq i{width:40px;height:40px}
+.deck{width:160px;height:230px;margin:14px auto;border:2px solid var(--navy);border-radius:18px;background:#fff;color:#000;display:grid;place-content:center;text-align:center;font-weight:700}
+nav{display:flex;background:var(--navy)}
+nav button{flex:1;background:none;border:0;color:#fff;font-size:1.7rem;min-height:74px;border-radius:0}
+nav small{display:block;font-size:.7rem}
+nav .on{text-decoration:underline;background:#ffffff1f}
+#msg{color:var(--red);min-height:1.4em;text-align:center;margin-top:8px}
+dialog{margin:auto;width:min(320px,90%);border:3px solid var(--navy);border-radius:18px;padding:20px}
+dialog::backdrop{background:#0008}
+.sq button{width:40px;height:40px;border:0;border-radius:0;padding:0}
+.sq button.used{background:#bbb!important}
+.qa{margin-bottom:14px;overflow-wrap:anywhere}
+.qa .ans{background:#fff;color:#000;border-radius:14px;padding:16px;margin-top:10px;white-space:pre-wrap}
+.qa button{margin-top:10px;width:100%}
+.row{display:flex;gap:10px;overflow-x:auto;padding:6px}
+.row .card{flex:none;width:130px;min-height:180px;margin:0;border:3px solid var(--navy);border-radius:16px;background:#fff;color:#000;padding:10px;font-weight:700;overflow-wrap:anywhere}
+.row .card small{display:block;font-weight:400;margin-top:8px}
+.row .card.sel{border-color:var(--orange);box-shadow:0 0 0 3px var(--yellow)}
+.hand{background:var(--navy);border-radius:18px;padding:6px;min-height:80px;color:#fff}
+button.deck{display:grid;width:160px}
+</style></head><body>
+<header id="head"></header><div class="stripes"></div>
+<main>
+<section id="join">
+ <h1>Jet Lag: The Game</h1><h1 style="margin:6px;font-size:1.5rem">Hide and Seek</h1><p class="c">(Fan Edition)</p>
+ <div class="stack">
+  <input class="field" id="name" maxlength="16" placeholder="Enter username" aria-label="Username">
+  <label for="code">ENTER CODE:</label>
+  <input class="field" id="code" inputmode="numeric" maxlength="6" placeholder="______">
+  <button class="btn" id="joinBtn" disabled>Join lobby</button>
+  <span>or</span>
+  <button class="btn navbtn" id="create" disabled>Create Lobby</button>
+ </div>
+</section>
+<section id="home" hidden>
+ <p style="font-size:1.4rem">LOBBY CODE: <span id="shown"></span></p>
+ <div class="teams"><div class="box"><h2>Hiders</h2><div id="hiders"></div></div><div class="box"><h2>Seekers</h2><div id="seekers"></div></div></div>
+ <div class="stack">
+  <button class="btn" id="switch">Switch Teams</button>
+  <button class="btn" id="start">Start</button>
+  <button class="btn" id="leave">Leave Lobby</button>
+  <button class="btn" id="reset">Reset</button>
+ </div>
+ <div class="box board"><h2>Leaderboard</h2><ol id="board"></ol></div>
+</section>
+<section id="questions" hidden></section>
+<section id="answers" hidden><h2>Answers:</h2><div id="log"></div></section>
+<section id="cards" hidden></section>
+<p id="msg" role="status">Connecting…</p>
+</main>
+<dialog id="dlg"><h2 id="dType"></h2><p id="dText"></p><p id="dNote"></p><div class="stack"><button class="btn navbtn" id="ask">Ask Question</button><button class="btn" id="cancel">Cancel</button></div></dialog>
+<dialog id="cdlg"><h2 id="cTitle"></h2><p id="cText"></p><div id="cList" class="row"></div><div class="stack"><button class="btn navbtn" id="cOk"></button><button class="btn" id="cNo">Cancel</button></div></dialog>
+<div class="stripes b"></div><nav id="nav"></nav>
+<script>
+const $=id=>document.getElementById(id);
+let db,code='',tab='home',players=[],lobby={},subs=[],pid,busy=false;
+// Each tab remembers its own player. A player is identified by username.
+const store=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){}return null};
+pid=store('pid');
+$('name').value=store('name')||'';
+const me=()=>players.find(p=>p.id===pid);
+const ref=()=>db.doc('lobbies/'+code),pref=id=>db.doc('lobbies/'+code+'/players/'+id);
+const say=t=>{$('msg').textContent=t||'';if(t)$('msg').scrollIntoView({block:'nearest'})};
+async function run(fn){if(busy)return;busy=true;say('');try{await fn()}catch(e){say('That didn’t save. Check your connection and that you have permission to play, then try again.')}busy=false}
+const time=ms=>{const s=Math.floor(ms/1000);return[s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':')};
+const total=p=>Math.max(p.time||0,lobby.startedAt&&lobby.hiders.includes(p.id)?Date.now()-lobby.startedAt:0);
+function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e}
+const label=p=>p.name+(p.id===pid?' (You)':'');
+function board(){$('board').replaceChildren(...[...players].sort((a,b)=>total(b)-total(a)).map((p,i)=>{const li=el('li','');li.append(el('b',i+1),el('span',label(p)),el('span',time(total(p))));li.lastChild.style.cssText='flex:none';return li}))}
+function render(){
+ const m=me(),team=m&&m.team,on=!!lobby.startedAt;
+ if(tab==='answers'&&team!=='seeker'||tab==='cards'&&team!=='hider')tab='home';
+ $('join').hidden=!!code;
+ for(const t of['home','questions','answers','cards'])$(t).hidden=!code||t!==tab;
+ $('head').textContent=code&&tab!=='home'?(team==='hider'?'HIDER’S VIEW':'SEEKER’S VIEW'):'';
+ const tabs=!code?[['home','⌂','Home']]:[['questions','?','Questions'],['home','⌂','Home'],team==='hider'?['cards','🂠','Cards']:['answers','✓','Answers']];
+ $('nav').replaceChildren(...tabs.map(([id,icon,name])=>{const b=el('button',icon);b.append(el('small',name));b.className=id===tab?'on':'';b.onclick=()=>{tab=id;render()};return b}));
+ if(!code)return;
+ $('shown').textContent=code;
+ for(const[t,box]of[['hider','hiders'],['seeker','seekers']])$(box).replaceChildren(...players.filter(p=>p.team===t).map(p=>el('p',label(p))));
+ $('switch').hidden=$('start').hidden=on;$('reset').hidden=!on;
+ $('start').disabled=!players.some(p=>p.team==='hider');
+ renderQA(team);renderCards(team);
+ board();
+}
+function enter(c){
+ code=c;tab='home';store('code',c);
+ const fail=()=>say('Lost connection to the lobby. Reload to reconnect.');
+ subs=[ref().onSnapshot(s=>{lobby=s.data()||{};render()},fail),
+  db.collection('lobbies/'+c+'/players').onSnapshot(s=>{players=s.docs.map(d=>({...d.data(),id:d.id}));render()},fail),
+  db.collection('lobbies/'+c+'/asked').onSnapshot(s=>{asked=s.docs.map(d=>({...d.data(),id:d.id}));render()},fail),
+  db.collection('lobbies/'+c+'/hands').onSnapshot(s=>{hands=s.docs.map(d=>({...d.data(),id:d.id}));render()},fail)];
+}
+async function join(create){
+ const name=$('name').value.trim();let c=$('code').value;
+ if(!name)return say('Enter a username first.');
+ if(create){do c=String(Math.floor(100000+Math.random()*900000));while((await db.doc('lobbies/'+c).get()).exists);await db.doc('lobbies/'+c).set({startedAt:0,hiders:[]})}
+ else if(!/^\d{6}$/.test(c)||!(await db.doc('lobbies/'+c).get()).exists)return say('No lobby with that code. Check the 6 digits.');
+ pid='u-'+Array.from(name.toLowerCase(),ch=>ch.codePointAt(0).toString(36)).join('-');store('pid',pid);
+ const list=(await db.collection('lobbies/'+c+'/players').get()).docs;
+ const old=list.find(d=>d.id===pid);
+ const team=old?old.data().team:list.some(d=>d.data().team==='hider')?'seeker':'hider';
+ await db.doc('lobbies/'+c+'/players/'+pid).set({name,team,time:old?old.data().time:0});
+ store('name',name);enter(c);
+}
+$('joinBtn').onclick=()=>run(()=>join(false));
+$('create').onclick=()=>run(()=>join(true));
+$('switch').onclick=()=>run(()=>pref(pid).update({team:me().team==='hider'?'seeker':'hider'}));
+$('start').onclick=()=>run(()=>ref().set({startedAt:Date.now(),hiders:players.filter(p=>p.team==='hider').map(p=>p.id)}));
+$('reset').onclick=()=>{const b=$('reset');
+ if(b.textContent==='Reset'){b.textContent='Tap to end round';setTimeout(()=>b.textContent='Reset',3000);return}
+ b.textContent='Reset';
+ run(async()=>{for(const p of players)if(lobby.hiders.includes(p.id))await pref(p.id).update({time:Math.max(p.time||0,Date.now()-lobby.startedAt+bonus())});await ref().set({startedAt:0,hiders:[]})})};
+$('leave').onclick=()=>run(async()=>{await pref(pid).delete();subs.forEach(u=>u());code='';players=[];lobby={};asked=[];hands=null;tab='home';store('code','');render()});
+setInterval(()=>{if(code&&lobby.startedAt){board();tickQA()}},500);
+// ---- Cards ----
+const HAND_MAX=6;
+let deck=[],hands=null,picks=new Set(),drops=new Set(),offerId='';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const state=()=>({hand:[],done:[],offer:null,curses:[],...(hands||[]).find(h=>h.id===String(lobby.startedAt))});
+const save=changes=>{const{id,...s}=state();return db.doc('lobbies/'+code+'/hands/'+lobby.startedAt).set({...s,...changes})};
+const cursed=()=>state().curses.some(x=>x.active);
+const bonus=()=>state().hand.reduce((n,x)=>n+(x.CardType==='Time Bonus'?x.Amount*60000:0),0);
+const title=x=>x.CardType==='Curse'?x.CurseName:x.CardType==='Time Bonus'?x.Amount+' MINUTE TIME BONUS':x.CardType==='Duplicate'?'DUPLICATE A CARD':x.CardType.toUpperCase()+' QUESTION';
+function drawOne(){let r=Math.random()*deck.reduce((n,x)=>n+x.Weightage,0);return{...deck.find(x=>(r-=x.Weightage)<0),uid:uid()}}
+function tile(x,set,onTap){const b=el('button',title(x));b.className='card'+(set&&set.has(x.uid)?' sel':'');
+ if(x.Description)b.append(el('small',x.Description),el('small','Casting cost: '+x['Casting Cost']));
+ b.onclick=onTap||(()=>{set.has(x.uid)?set.delete(x.uid):set.add(x.uid);render()});return b}
+function row(cards,cls){const d=el('div','');d.className='row '+(cls||'');d.append(...cards);return d}
+// Popup for using a card. `choices` are hand cards to select; `ok` returns an error message or nothing.
+function popup(heading,text,choices,button,ok){const sel=new Set();
+ const draw=()=>$('cList').replaceChildren(...choices.map(x=>tile(x,sel,()=>{sel.has(x.uid)?sel.delete(x.uid):sel.add(x.uid);draw()})));
+ $('cTitle').textContent=heading;$('cText').textContent=text;$('cOk').textContent=button;draw();
+ $('cOk').onclick=()=>{const chosen=choices.filter(x=>sel.has(x.uid));$('cdlg').close();run(async()=>{const err=await ok(chosen);if(err)say(err)})};
+ $('cdlg').showModal()}
+$('cNo').onclick=()=>$('cdlg').close();
+const without=(...ids)=>state().hand.filter(x=>!ids.includes(x.uid));
+function play(card){
+ const others=without(card.uid),held=()=>state().hand.some(x=>x.uid===card.uid);
+ const open=(text,choices,button,ok)=>popup(title(card),text,choices,button,async ch=>held()?ok(ch):'That card is no longer in your hand.');
+ const type=card.CardType;
+ if(type==='Time Bonus')return open('Keep this in your hand. It’s added to your time when the round ends.',[],'OK',()=>{});
+ if(type==='Duplicate')return open('Choose one card to copy.',others,'Duplicate',async ch=>{if(ch.length!==1)return'Choose exactly one card.';await save({hand:[...without(card.uid),{...ch[0],uid:uid()}]})});
+ if(type==='Veto'||type==='Randomize')return open(type==='Veto'?'Cancel the latest open question.':'Swap the latest open question for another of the same type.',[],'Play card',async()=>{
+  const q=round().find(a=>a.status==='pending');if(!q)return'There’s no open question to use this on.';
+  if(type==='Veto')await CARD_EFFECTS.veto(q);else if(!await CARD_EFFECTS.randomize(q))return'No other questions of that type are left.';
+  await save({hand:without(card.uid)})});
+ const cost=card.Discard,allowed=cost?others.filter(x=>!cost.CardTypes||cost.CardTypes.includes(x.CardType)):[];
+ open(card.Description+' Casting cost: '+card['Casting Cost'],allowed,'Cast Curse',async ch=>{
+  if(cost&&cost.Count&&ch.length!==cost.Count)return'Choose exactly '+cost.Count+' card(s) to discard.';
+  if(cost&&cost.MinMinutes&&ch.reduce((n,x)=>n+(x.Amount||0),0)<cost.MinMinutes)return'Choose time bonuses worth at least '+cost.MinMinutes+' minutes.';
+  await save({hand:without(card.uid,...ch.map(x=>x.uid)),curses:[...state().curses,{uid:card.uid,name:card.CurseName,text:card.Description,active:true}]})})}
+function renderCards(team){
+ const box=$('cards'),s=state(),on=lobby.startedAt&&hands;
+ if(team!=='hider'){box.replaceChildren();
+  for(const c of s.curses.filter(x=>x.active).reverse()){const d=el('div','');d.className='qa';const b=el('button','Resolved');
+   b.onclick=()=>run(()=>save({curses:state().curses.map(x=>x.uid===c.uid?{...x,active:false}:x)}));
+   d.append(el('p',c.name),el('small',c.text),b);$('questions').prepend(d)}
+  return}
+ const scroll=box.querySelector('.hand')?.scrollLeft||0,top=el('div','');top.className='qa c';
+ const waitingDraws=on?round().filter(a=>a.status==='answered'&&!s.done.includes(a.id)).reverse():[];
+ const offer=s.offer;if((offer?.id||'')!==offerId){offerId=offer?.id||'';picks.clear();drops.clear()}
+ const over=offer?Math.max(0,s.hand.length+picks.size-HAND_MAX):0;if(!over)drops.clear();
+ if(offer){
+  const b=el('button','Keep '+picks.size+' of up to '+offer.pick);b.disabled=picks.size>offer.pick||drops.size<over;
+  b.onclick=()=>run(async()=>{const now=state();if(now.offer?.id!==offer.id)return;
+   const hand=[...now.hand.filter(x=>!drops.has(x.uid)),...offer.cards.filter(x=>picks.has(x.uid))];
+   if(hand.length>HAND_MAX)return say('Your hand holds '+HAND_MAX+' cards.');
+   await save({hand,offer:null,done:[...now.done,offer.id]})});
+  top.append(el('p','Pick up to '+offer.pick+' cards'),row(offer.cards.map(x=>tile(x,picks))),el('p',over?'Hand full: select '+over+' or more in your hand to discard, or pick fewer.':''),b)
+ }else{
+  const q=waitingDraws[0],[draw,pick]=q?TYPES[q.type][0].match(/\d+/g).map(n=>n*(q.mult||1)):[0,0];
+  const d=el('button','Jet Lag: The Game Hide and Seek');d.className='deck';d.disabled=!q||!deck.length;
+  d.onclick=()=>run(()=>save({offer:{id:q.id,pick,cards:Array.from({length:draw},drawOne)}}));
+  top.append(el('p',q?'Question answered! Draw '+draw+', pick '+pick:'No cards to draw yet'),d,el('small',q?'Tap the deck to draw.':''))
+ }
+ const hand=row(s.hand.map(x=>over?tile(x,drops):tile(x,null,()=>play(x))),'hand');
+ box.replaceChildren(top,el('h2','Your hand ('+s.hand.length+'/'+HAND_MAX+')'),hand);hand.scrollLeft=scroll;
+}
+fetch('cards.json').then(r=>r.json()).then(j=>{deck=j;render()}).catch(()=>say('Couldn’t load the cards. Reload the page.'));
+
+// ---- Questions and answers ----
+const ANSWER_MINUTES=20, ONE_AT_A_TIME=true;
+const TYPES={Radar:['2 Pick 2','#f8b752'],Thermometer:['3 Pick 2','#fedda9'],Photo:['1 Pick 1','#5ce1e6'],Comparison:['2 Pick 1','#e5363b']};
+// Statuses that gray out a box. Card effects can add their own.
+const USED=['pending','answered','vetoed'];
+const wasAsked=q=>round().some(a=>a.text===q.Question&&USED.includes(a.status));
+let questions=[],asked=[],picked,drafts={},built='';
+const round=()=>asked.filter(a=>a.round===lobby.startedAt).sort((a,b)=>b.askedAt-a.askedAt);
+const key=q=>lobby.startedAt+'-'+q.Question.toLowerCase().replace(/[^a-z0-9]+/g,'-').slice(0,90)+'-'+Date.now().toString(36);
+const left=a=>a.askedAt+ANSWER_MINUTES*60000-Date.now();
+const waiting=()=>round().some(a=>a.status==='pending'&&left(a)>0);
+// Every new question and every change to one goes through these two.
+const send=q=>db.doc('lobbies/'+code+'/asked/'+key(q)).set({round:lobby.startedAt,text:q.Question,type:q.QuestionType,askedAt:Date.now(),status:'pending',answer:'',mult:wasAsked(q)?2:1});
+const resolve=(id,changes)=>db.doc('lobbies/'+code+'/asked/'+id).update(changes);
+// For future cards, e.g. CARD_EFFECTS.veto(entry)
+const CARD_EFFECTS={
+ veto:a=>resolve(a.id,{status:'vetoed'}),
+ randomize:async a=>{const pool=questions.filter(q=>q.QuestionType===a.type&&q.Question!==a.text&&!wasAsked(q));
+  if(!pool.length)return false;await send(pool[Math.floor(Math.random()*pool.length)]);await resolve(a.id,{status:'randomized'});return true}
+};
+const STATUS={vetoed:'Vetoed by the hider',randomized:'Swapped for another question'};
+const clock=a=>left(a)>0?time(left(a))+' left to answer':'Time’s up';
+function card(a){const d=el('div','');d.className='qa';d.append(el('small',a.type),el('p',a.text));return d}
+const timer=a=>{const t=el('p',clock(a));t.dataset.id=a.id;return t};
+function tickQA(){for(const t of document.querySelectorAll('[data-id]')){const a=asked.find(x=>x.id===t.dataset.id);if(a)t.textContent=clock(a)}}
+function openAsk(q){picked=q;$('dType').textContent=q.QuestionType;$('dText').textContent=q.Question;
+ const why=!lobby.startedAt?'Start the round before asking.':cursed()?'Resolve the curse before asking.':ONE_AT_A_TIME&&waiting()?'Wait for the hider to answer your last question.':'';
+ $('dNote').textContent=why||(wasAsked(q)?'Already asked: the hider draws and picks double.':'');$('ask').disabled=!!why;$('dlg').showModal()}
+$('cancel').onclick=()=>$('dlg').close();
+$('ask').onclick=()=>{$('dlg').close();run(async()=>{if(!lobby.startedAt||cursed()||(ONE_AT_A_TIME&&waiting()))return say('That question can’t be asked right now.');await send(picked)})};
+function renderQA(team){
+ const list=round(),box=$('questions');
+ $('log').replaceChildren(...list.map(a=>{const d=card(a);
+  if(a.status==='pending')d.append(timer(a));
+  else{const r=el('div',a.status==='answered'?a.answer:STATUS[a.status]||a.status);r.className='ans';d.append(r);if(a.late)d.append(el('small','Answered late'))}
+  return d}));
+ if(!list.length)$('log').append(el('p','No questions asked yet this round.'));
+ if(team!=='hider'){built='';
+  box.replaceChildren(el('h2','Questions:'));
+  for(const type of new Set(questions.map(q=>q.QuestionType))){const[draw,color]=TYPES[type]||['?','#ccc'];const row=el('div','');row.className='sq';
+   for(const q of questions.filter(q=>q.QuestionType===type)){const b=el('button','');b.style.background=color;b.setAttribute('aria-label',q.Question);
+    if(wasAsked(q))b.className='used';b.onclick=()=>openAsk(q);row.append(b)}
+   box.append(el('h2',type+': (Draw '+draw+')'),row)}
+  box.append(el('small',questions.length?'*Gray boxes have been asked. Asking again doubles the hider’s cards.':'Questions haven’t loaded. Reload the page.'));return}
+ // Hider: rebuild only when the pending list changes, so typing isn't interrupted.
+ const pending=list.filter(a=>a.status==='pending'),sig='h'+pending.map(a=>a.id);
+ if(sig===built)return;built=sig;
+ box.replaceChildren(el('h2','Questions:'),...pending.map(a=>{const d=card(a),t=document.createElement('textarea'),b=el('button','Send answer');
+  t.maxLength=1000;t.placeholder='Type your answer';t.value=drafts[a.id]||'';t.oninput=()=>drafts[a.id]=t.value;
+  b.onclick=()=>{const answer=t.value.trim();if(!answer)return say('Type an answer first.');run(()=>resolve(a.id,{status:'answered',answer,late:left(a)<0}))};
+  d.append(timer(a),t,b);return d}));
+ if(!pending.length)box.append(el('p','No questions waiting for you.'));
+}
+fetch('questions.json').then(r=>r.json()).then(j=>{questions=j;render()}).catch(()=>say('Couldn’t load the questions. Reload the page.'));
+
+render();
+(async()=>{
+ db=window.claude?await window.claude.use('db'):null;
+ if(!db)return say('Can’t reach the lobby server. Sign in to Claude and open the shared link.');
+ say('');$('create').disabled=$('joinBtn').disabled=false;
+ const last=store('code');
+ if(last)run(async()=>{const s=await db.doc('lobbies/'+last+'/players/'+pid).get();if(s.exists)enter(last)});
+})();
+</script></body></html>
