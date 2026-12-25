@@ -272,11 +272,26 @@ function renderQA(team){
 fetch('questions.json').then(r=>r.json()).then(j=>{questions=j;render()}).catch(()=>say('Couldn’t load the questions. Reload the page.'));
 
 render();
-(async()=>{
- db=window.claude?await window.claude.use('db'):null;
- if(!db)return say('Can’t reach the lobby server. Sign in to Claude and open the shared link.');
+window.addEventListener('load',async()=>{
+ const firebaseConfig={
+  apiKey:"AIzaSyAKWFgBT-oipOZU4qQXUlUomOiFW6PJeXw",
+  authDomain:"jetlag-31f56.firebaseapp.com",
+  projectId:"jetlag-31f56",
+  storageBucket:"jetlag-31f56.firebasestorage.app",
+  messagingSenderId:"961886235813",
+  appId:"1:961886235813:web:cf4038316907650984b14c",
+  measurementId:"G-8FQPY1N6YK"
+ };
+ if(firebaseConfig.apiKey==="YOUR_API_KEY"){
+  return say('Add your Firebase config in index.html to connect to the lobby server.');
+ }
+ firebase.initializeApp(firebaseConfig);
+ db=firebase.firestore();
  say('');$('create').disabled=$('joinBtn').disabled=false;
  const last=store('code');
  if(last)run(async()=>{const s=await db.doc('lobbies/'+last+'/players/'+pid).get();if(s.exists)enter(last)});
-})();
-</script></body></html>
+});
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</body></html>
